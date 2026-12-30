@@ -5,7 +5,7 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 8080;
 const ROOT_DIR = __dirname;
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'carepulse-data') : path.join(ROOT_DIR, 'data');
 const DB_PATH = path.join(DATA_DIR, 'db.json');
 
 const MIME_TYPES = {
@@ -636,7 +636,7 @@ function serveStatic(req, res, pathname) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handler(req, res) {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     if (url.pathname.startsWith('/api/')) {
@@ -647,9 +647,14 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     sendJSON(res, 500, { error: err.message || 'Internal Server Error' });
   }
-});
+}
 
-ensureDB();
-server.listen(PORT, () => {
-  console.log(`CarePulse server running at http://localhost:${PORT}`);
-});
+module.exports = handler;
+
+if (require.main === module) {
+  ensureDB();
+  const server = http.createServer(handler);
+  server.listen(PORT, () => {
+    console.log(`CarePulse server running at http://localhost:${PORT}`);
+  });
+}

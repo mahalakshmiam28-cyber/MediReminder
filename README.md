@@ -35,6 +35,12 @@ The server serves `index.html`, `styles.css`, `app.js`, and files under `assets/
 
 The starter data includes demo accounts. Use the credentials shown in the sign-in screen or inspect the `users` entries in `data/db.json`.
 
-## Web link
+## Deploy to Vercel
 
-For a link on your own network, run the server on a reachable machine and use that machine's IP address and port, such as `http://<machine-ip>:8080`. A public internet link requires deploying this Node.js app to a hosting provider; this repository does not include a deployment configuration.
+Import this GitHub repository in Vercel. Vercel serves the files in the project root and routes `/api/*` requests through `api/[...path].js`.
+
+The app uses `/tmp` for its JSON database on Vercel. That storage is temporary and separate across serverless instances, so account sessions and saved changes may be lost. Use a managed database before relying on it for persistent or real healthcare data.
+
+## Run locally
+
+The same project can run locally with `npm start`; local data is stored in `data/db.json`.
